@@ -22,8 +22,8 @@ static int read_hex_char(FILE *fp) {
 static int read_hex_block(FILE *fp, int block_size, unsigned char *buffer) {
     // Read hex for all block
     for (int i = 0; i < block_size; i++) {
-        int high = read_hex(fp);
-        int low = read_hex(fp);
+        int high = read_hex_char(fp);
+        int low = read_hex_char(fp);
 
         if (high == -1 || low == -1) {
             return -1;
@@ -49,7 +49,7 @@ static int write_hex_block(FILE *fp, int block_size, const unsigned char *buffer
 }
 
 //input: block size (B), disk size (J) of input, input path, disk capacity (K), output disks path
-void main(int argc, char *argv[]) {
+int main(int argc, char *argv[]) {
 
     // Has to be multi disks
     if (argc < 7) {
@@ -65,7 +65,7 @@ void main(int argc, char *argv[]) {
     // Check for valid input values
     if (block_size <= 0 || disk_size <= 0 || disk_capacity <= 0) {
         printf("Invalid input values\n");
-        exit(1);
+        return 1;
     }
 
     // Check for valid RAID 5 parameters
@@ -110,7 +110,7 @@ void main(int argc, char *argv[]) {
 
             // Read a block if enough data
             if (hex_read < disk_size) {
-                read_hex_block(input, block_buffer, block_size);
+                read_hex_block(input, block_size, block_buffer);
                 hex_read += block_size;
             }
             // Fills in zeros if not enough data left
@@ -124,10 +124,11 @@ void main(int argc, char *argv[]) {
             }
 
             // Write the block to correct disk
-            write_hex_block(outputs[disk_index], block_buffer, block_size);
+            write_hex_block(outputs[disk_index], block_size, block_buffer);
         }
 
         // Write the parity block to the correct disk
-        write_hex_block(outputs[parity_index], parity_buffer, block_size);
+        write_hex_block(outputs[parity_index], block_size, parity_buffer);
     }
+    return 0;
 }
