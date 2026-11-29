@@ -105,7 +105,7 @@ int main(int argc, char *argv[]) {
         // Set parity buffer to zero before calculating the new parity
         memset(parity_buffer, 0, block_size);
         
-        for (int i = 0; i < num_disks; i++) {
+        for (int i = 0; i < num_disks - 1; i++) {
             int disk_index = (parity_index + 1 + i) % num_disks;
 
             // Read a block if enough data
@@ -130,5 +130,12 @@ int main(int argc, char *argv[]) {
         // Write the parity block to the correct disk
         write_hex_block(outputs[parity_index], block_size, parity_buffer);
     }
+    fclose(input);
+    for (int i = 0; i < num_disks; i++) {
+        fclose(outputs[i]);
+    }
+    free(outputs);
+    free(block_buffer);
+    free(parity_buffer);
     return 0;
 }
