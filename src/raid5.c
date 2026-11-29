@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 static const char HEX_DIGITS[] = "0123456789abcdef";
 
@@ -93,5 +94,40 @@ void main(int argc, char *argv[]) {
     }
 
     // Read input blocks and write to output disks
-    
+    unsigned char *block_buffer = malloc(block_size);
+    unsigned char *parity_buffer = malloc(block_size);
+    int num_strips = disk_capacity / block_size;
+    int hex_read = 0;
+
+    for (int s = 0; s < num_strips; s++) {
+        // Get the index of the parity block for the current strip
+        int parity_index = (num_disks - 1) - (s % num_disks);
+        // Set parity buffer to zero before calculating the new parity
+        memset(parity_buffer, 0, block_size);
+        
+        for (int i = 0; i < num_disks; i++) {
+            int disk_index = (parity_index + 1 + i) % num_disks;
+
+            // Read a block if enough data
+            if (hex_read < disk_size) {
+                read_hex_block(input, block_buffer, block_size);
+                hex_read += block_size;
+            }
+            // Fills in zeros if not enough data left
+            else {
+                memset(block_buffer, 0, block_size);
+            }
+
+            // Byte-wise XOR
+            for (int byte = 0; byte < block_size; byte++) {
+                parity_buffer[byte] ^= block_buffer[byte];
+            }
+
+            // Write the block to correct disk
+            write_hex_block(outputs[disk_index], block_buffer, block_size);
+        }
+
+        // Write the parity block to the correct disk
+        write_hex_block(outputs[parity_index], parity_buffer, block_size);
+    }
 }
